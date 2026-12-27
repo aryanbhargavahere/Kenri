@@ -385,9 +385,14 @@ progress::-moz-progress-bar { background: #825697; }
 .workspace-members { margin-top: 1rem; }
 .workspace-members form { display: grid; grid-template-columns: 1.5fr 1fr auto; align-items: end; gap: .8rem; border-top: 1px solid var(--line); padding-block: .7rem; }
 .workspace-imports { margin: .8rem 0 0; padding: 0; list-style: none; }
-.workspace-imports li { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: .55rem; padding-block: .6rem; border-top: 1px solid var(--line); }
+.workspace-imports li { display: flex; justify-content: space-between; align-items: center; gap: .75rem 1rem; padding-block: .7rem; border-top: 1px solid var(--line); }
+.workspace-imports li > span { min-width: 0; overflow-wrap: anywhere; }
+.workspace-imports li > button { flex-shrink: 0; white-space: nowrap; }
+.workspace-import-toolbar { display: grid; gap: .85rem; margin-block: 1rem .4rem; padding: .95rem; border: 1px solid var(--line); border-radius: .75rem; background: var(--paper); }
+.workspace-import-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .65rem 1rem; font-size: .88rem; }
+.workspace-import-actions .checkbox { display: inline-flex; align-items: center; gap: .45rem; font-weight: 700; }
 .workspace-account { display: grid; grid-template-columns: minmax(14rem, 1fr) minmax(0, 2fr); align-items: start; gap: 1rem; margin-top: 1rem; }
-.workspace-account > [role] { grid-column: 1 / -1; }
+.workspace-account > [role], .workspace-account > #workspace-compare { grid-column: 1 / -1; }
 .workspace-summary { margin-bottom: 1.25rem; }
 .workspace-summary-metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .85rem; margin: 1rem 0; }
 .workspace-summary-metrics > div { padding: .75rem .95rem; border: 1px solid var(--line); border-radius: .65rem; background: var(--paper); }

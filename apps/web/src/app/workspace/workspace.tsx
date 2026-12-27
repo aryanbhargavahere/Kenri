@@ -166,6 +166,9 @@ function Dashboard({ client, pendingProgram, onClearProgram }: {
   const [filter, setFilter] = useState<Status | "">("");
   const [page, setPage] = useState(0);
   const [inbox, setInbox] = useState<Candidate[]>([]);
+  const [importQuery, setImportQuery] = useState("");
+  const [importRegion, setImportRegion] = useState("");
+  const [hideDatasetNoise, setHideDatasetNoise] = useState(true);
   const [editorialSummary, setEditorialSummary] = useState<EditorialSummary | null>(null);
   const [summaryError, setSummaryError] = useState("");
   const [selected, setSelected] = useState<string>();
@@ -325,6 +328,15 @@ function Dashboard({ client, pendingProgram, onClearProgram }: {
   const filteredLive = liveFilter
     ? livePrograms.filter((live) => `${live.title} ${live.region} ${live.category} ${live.authority}`.toLowerCase().includes(liveFilter))
     : livePrograms;
+  const datasetNoisePattern = /\b(budget \d{4}|supplement to the estimates|expenditure concept|key figures,\s*number of|infographic:|evaluation of |post-campaign evaluation|trade policy research|data supporting research|national accounts|proportion of dependants|number of children referred|beneficiaries\/benefits|by function\s*-\s*%|1995-2021)\b/i;
+  const importRegions = [...new Set(inbox.map((c) => c.region))].sort();
+  const importSearch = importQuery.trim().toLowerCase();
+  const filteredInbox = inbox.filter((c) => {
+    if (importRegion && c.region !== importRegion) return false;
+    if (hideDatasetNoise && datasetNoisePattern.test(c.title)) return false;
+    if (importSearch && !`${c.title} ${c.category} ${c.authority} ${c.region}`.toLowerCase().includes(importSearch)) return false;
+    return true;
+  });
 
   function changeQueue(nextFilter: Status | "", nextPage = 0) {
     if (!leaveEditor()) return;
@@ -974,9 +986,63 @@ function Dashboard({ client, pendingProgram, onClearProgram }: {
         <section id="workspace-panel-imports" role="tabpanel" aria-labelledby="workspace-tab-imports" className="panel workspace-members">
           <h2>{t("workspace.imports_heading")}</h2>
           <p>{t("workspace.imports_description")}</p>
-          {inbox.length ? <ul className="workspace-imports">
-            {inbox.map((candidate) => <li key={candidate.source}>
-              <span><a href={candidate.source} rel="noreferrer">{candidate.title}</a><small> · {candidate.category} · {candidate.authority} ({candidate.region})</small></span>
+          {inbox.length > 0 && (
+            <div className="workspace-import-toolbar">
+              <div className="filters">
+                <label>Search imports
+                  <input type="search" value={importQuery} onChange={(e) => setImportQuery(e.currentTarget.value)} placeholder="Search title, agency, or category…" />
+                </label>
+                <label>Filter by region
+                  <select value={importRegion} onChange={(e) => setImportRegion(e.currentTarget.value)}>
+                    <option value="">All regions ({inbox.length})</option>
+                    {importRegions.map((region) => (
+                      <option key={region} value={region}>{region} ({inbox.filter((c) => c.region === region).length})</option>
+                    ))}
+                  </select>
+                </label>
+              </div>
+              <div className="workspace-import-actions">
+                <label className="checkbox">
+                  <input type="checkbox" checked={hideDatasetNoise} onChange={(e) => setHideDatasetNoise(e.currentTarget.checked)} />
+                  Hide statistical/budget datasets ({inbox.filter((c) => datasetNoisePattern.test(c.title)).length})
+                </label>
+                <span className="muted" role="status">Showing {filteredInbox.length} of {inbox.length}</span>
+                <button
+                  type="button"
+                  className="primary"
+                  disabled={busy || filteredInbox.length === 0}
+                  onClick={() => {
+                    if (!leaveEditor()) return;
+                    const batch = filteredInbox.slice(0, 5);
+                    void run(async () => {
+                      let claimed = 0;
+                      let lastId: string | undefined;
+                      for (const candidate of batch) {
+                        const res = await client.rpc("workspace_claim_import", { source_input: candidate.source });
+                        if (res.error) return res;
+                        claimed += 1;
+                        lastId = (res.data as Proposal)?.id;
+                      }
+                      setFilter("");
+                      setPage(0);
+                      setEvents([]);
+                      if (lastId) setSelected(lastId);
+                      setCreating(false);
+                      return { data: claimed, error: null };
+                    }, `Claimed ${batch.length} source(s) as drafts in Editorial queue.`);
+                  }}
+                >
+                  Claim top {Math.min(5, filteredInbox.length)} as drafts
+                </button>
+              </div>
+            </div>
+          )}
+          {filteredInbox.length ? <ul className="workspace-imports">
+            {filteredInbox.map((candidate) => <li key={candidate.source}>
+              <span>
+                <a href={candidate.source} rel="noreferrer">{candidate.title}</a>
+                <small> · {candidate.category} · {candidate.authority} ({candidate.region})</small>
+              </span>
               <button type="button" className="secondary" disabled={busy} onClick={() => {
                 if (!leaveEditor()) return;
                 void run(async () => {
@@ -993,7 +1059,7 @@ function Dashboard({ client, pendingProgram, onClearProgram }: {
                 }, "Source claimed as a draft.");
               }}>{t("workspace.imports_claim_draft")}</button>
             </li>)}
-          </ul> : <p>{t("workspace.imports_empty")}</p>}
+          </ul> : <p>{inbox.length ? "No imported sources match these filters. Try clearing your search or unchecking the dataset filter." : t("workspace.imports_empty")}</p>}
         </section>
       )}
       {member && isAdmin(member.role) && workspaceTab === "team" && (
