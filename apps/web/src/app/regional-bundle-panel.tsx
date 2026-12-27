@@ -60,20 +60,25 @@ export function RegionalBundlePanel() {
     finally { setBusy(false); }
   }
 
-  return <section className="panel regional-bundle-panel" aria-labelledby="regional-bundle-title">
-    <h3 id="regional-bundle-title">Air-gapped field-worker mode</h3>
-    <p role="status">{online ? "Online." : "Offline: cached regional rulepacks remain available in the catalog and checker."} No telemetry is sent.</p>
-    <label>Load signed regional bundle <input type="file" accept="application/json,.json" disabled={busy || !publicKey} onChange={(e) => { const f = e.target.files?.[0]; if (f) void importBundle(f); e.target.value = ""; }} /></label>
-    {!publicKey && <p className="muted">Offline bundle import is not enabled on this deployment. Unverified bundles are never cached.</p>}
-    {message && <p role="status">{message}</p>}
-    {bundles.map((bundle) => <article key={bundle.id} className="checker-message">
-      <h3>{signedBundleRegion(bundle)}: {bundle.manifest.rulepacks.length} rulepack(s)</h3>
-      <p>Verification: signed manifest and rulepack files verified. The file region label ({bundle.region}) and export time are unauthenticated. Last synced: <time dateTime={bundle.last_synced_at}>{new Date(bundle.last_synced_at).toLocaleString()}</time>. WASM cached: {bundle.wasm_base64 && bundle.wasm_source === "verified-digest" ? "yes, digest verified" : bundle.wasm_base64 && bundle.wasm_source === "same-origin" ? "yes, same-origin download" : "unavailable"}.</p>
-      <ul>{bundle.manifest.rulepacks.map((r) => <li key={`${r.id}-${r.version ?? ""}`}>{r.id}{r.version ? ` ${r.version}` : ""}</li>)}</ul>
-      <div className="actions">
-        <button type="button" className="secondary" onClick={() => triggerBlobDownload(`kenri-${signedBundleRegion(bundle)}-regional-bundle.json`, "application/json", serializeRegionalBundle(bundle))}>Export bundle</button>
-        <button type="button" className="secondary" onClick={() => void deleteRegionalBundle(bundle.id).then(async () => { await refresh(); notifyBundlesChanged(); })}>Remove cached bundle</button>
-      </div>
-    </article>)}
-  </section>;
+  return <details className="panel regional-bundle-panel" aria-labelledby="regional-bundle-title">
+    <summary id="regional-bundle-title">
+      <span><strong>Air-gapped field-worker mode</strong> <span className="muted">— optional offline signed bundles</span></span>
+      <span className="tag">{online ? "Online" : "Offline"}</span>
+    </summary>
+    <div className="regional-bundle-body">
+      <p role="status">{online ? "Online." : "Offline: cached regional rulepacks remain available in the catalog and checker."} No telemetry is sent.</p>
+      <label>Load signed regional bundle <input type="file" accept="application/json,.json" disabled={busy || !publicKey} onChange={(e) => { const f = e.target.files?.[0]; if (f) void importBundle(f); e.target.value = ""; }} /></label>
+      {!publicKey && <p className="muted">Offline bundle import is not enabled on this deployment. Unverified bundles are never cached.</p>}
+      {message && <p role="status">{message}</p>}
+      {bundles.map((bundle) => <article key={bundle.id} className="checker-message">
+        <h3>{signedBundleRegion(bundle)}: {bundle.manifest.rulepacks.length} rulepack(s)</h3>
+        <p>Verification: signed manifest and rulepack files verified. The file region label ({bundle.region}) and export time are unauthenticated. Last synced: <time dateTime={bundle.last_synced_at}>{new Date(bundle.last_synced_at).toLocaleString()}</time>. WASM cached: {bundle.wasm_base64 && bundle.wasm_source === "verified-digest" ? "yes, digest verified" : bundle.wasm_base64 && bundle.wasm_source === "same-origin" ? "yes, same-origin download" : "unavailable"}.</p>
+        <ul>{bundle.manifest.rulepacks.map((r) => <li key={`${r.id}-${r.version ?? ""}`}>{r.id}{r.version ? ` ${r.version}` : ""}</li>)}</ul>
+        <div className="actions">
+          <button type="button" className="secondary" onClick={() => triggerBlobDownload(`kenri-${signedBundleRegion(bundle)}-regional-bundle.json`, "application/json", serializeRegionalBundle(bundle))}>Export bundle</button>
+          <button type="button" className="secondary" onClick={() => void deleteRegionalBundle(bundle.id).then(async () => { await refresh(); notifyBundlesChanged(); })}>Remove cached bundle</button>
+        </div>
+      </article>)}
+    </div>
+  </details>;
 }

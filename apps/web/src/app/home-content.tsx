@@ -64,6 +64,30 @@ export function HomeContent() {
       </section>
 
       <div className="shell content">
+        <section className="how-it-works" aria-labelledby="how-heading">
+          <div className="section-heading">
+            <p className="eyebrow">How Kenri works</p>
+            <h2 id="how-heading">From finding support to applying on the official site</h2>
+          </div>
+          <ol className="steps-grid">
+            <li className="panel step-card">
+              <span className="step-num" aria-hidden="true">01</span>
+              <h3>Find programs for your region</h3>
+              <p className="muted">Browse verified government benefits, scholarships, healthcare, and housing support by country and need.</p>
+            </li>
+            <li className="panel step-card">
+              <span className="step-num" aria-hidden="true">02</span>
+              <h3>Check privately in your browser</h3>
+              <p className="muted">Where an interactive rulepack is available, answers stay inside your tab and run locally via WebAssembly.</p>
+            </li>
+            <li className="panel step-card">
+              <span className="step-num" aria-hidden="true">03</span>
+              <h3>Apply directly with the agency</h3>
+              <p className="muted">Follow the cited official source link and print your document checklist. Kenri never collects applications.</p>
+            </li>
+          </ol>
+        </section>
+
         <section id="screen" className="screener-section" aria-labelledby="screen-heading">
           <div className="section-heading">
             <h2 id="screen-heading">{t("screener.heading")}</h2>

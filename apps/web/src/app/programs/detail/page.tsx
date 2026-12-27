@@ -214,7 +214,7 @@ export default function ProgramDetailPage() {
 
           {program.source ? (
             <a
-              className="official-link"
+              className="button primary official-link"
               href={program.source}
               rel="noreferrer"
             >
@@ -232,6 +232,34 @@ export default function ProgramDetailPage() {
             </time>
           </p>
         </aside>
+
+        {!check && (
+          <section className="panel detail-facts" aria-label={t("detail.official_guidance")}>
+            <p className="eyebrow">At a glance</p>
+            <dl className="detail-facts-list">
+              <div>
+                <dt>Issuing agency</dt>
+                <dd>{program.authority}</dd>
+              </div>
+              <div>
+                <dt>Region</dt>
+                <dd>{program.region}</dd>
+              </div>
+              <div>
+                <dt>Category</dt>
+                <dd>{program.category}</dd>
+              </div>
+              <div>
+                <dt>Source status</dt>
+                <dd><span className="tag" data-freshness={freshness.status}>{freshness.label}</span></dd>
+              </div>
+              <div>
+                <dt>Interactive check</dt>
+                <dd className="muted">Not attached yet — use the official agency link or contribute a rulepack in the workspace.</dd>
+              </div>
+            </dl>
+          </section>
+        )}
       </div>
 
       <section
