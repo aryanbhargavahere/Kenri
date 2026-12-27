@@ -60,11 +60,11 @@ export function RegionalBundlePanel() {
     finally { setBusy(false); }
   }
 
-  return <section className="panel" aria-labelledby="regional-bundle-title">
-    <h2 id="regional-bundle-title">Air-gapped field-worker mode</h2>
-    <p role="status">{online ? "Online" : "Offline: cached regional rulepacks remain available in the catalog and checker."} No telemetry is sent.</p>
+  return <section className="panel regional-bundle-panel" aria-labelledby="regional-bundle-title">
+    <h3 id="regional-bundle-title">Air-gapped field-worker mode</h3>
+    <p role="status">{online ? "Online." : "Offline: cached regional rulepacks remain available in the catalog and checker."} No telemetry is sent.</p>
     <label>Load signed regional bundle <input type="file" accept="application/json,.json" disabled={busy || !publicKey} onChange={(e) => { const f = e.target.files?.[0]; if (f) void importBundle(f); e.target.value = ""; }} /></label>
-    {!publicKey && <p>Bundle import is disabled in this build: no verification key was configured. Maintainers, provision the BUNDLE_PUBLIC_KEY_PEM repository or production-environment variable so NEXT_PUBLIC_BUNDLE_PUBLIC_KEY_PEM reaches the static build (see apps/docs/README.md). Unverified bundles are never cached.</p>}
+    {!publicKey && <p className="muted">Offline bundle import is not enabled on this deployment. Unverified bundles are never cached.</p>}
     {message && <p role="status">{message}</p>}
     {bundles.map((bundle) => <article key={bundle.id} className="checker-message">
       <h3>{signedBundleRegion(bundle)}: {bundle.manifest.rulepacks.length} rulepack(s)</h3>

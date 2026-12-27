@@ -353,7 +353,6 @@ setFacets(page.facets);
           {(query || region || category || checksOnly) && <button className="text-button" type="button" onClick={() => change(defaults)}>{t("catalog.clear_filters")}</button>}
         </div>
       </div>
-      <RegionalBundlePanel />
       <div className="catalog-results">
         {bundleOnly && (
           <div className="checker-message" role="status">
@@ -490,6 +489,7 @@ setFacets(page.facets);
 )}
           </>
         )}
+        <RegionalBundlePanel />
       </div>
     </div>
   );
